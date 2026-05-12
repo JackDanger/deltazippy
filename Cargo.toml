@@ -1,0 +1,23 @@
+[package]
+name = "deltazippy"
+version = "0.0.1"
+edition = "2021"
+description = "Pure-Rust Delta filter for 7z archives, part of the 7zippy umbrella"
+license = "Zlib"
+repository = "https://github.com/JackDanger/deltazippy"
+authors = ["Jack Danger Canty"]
+build = "build.rs"
+
+[dependencies]
+thiserror = "1"
+
+[dev-dependencies]
+criterion = { version = "0.5", features = ["html_reports"] }
+
+[[bench]]
+name = "encode"
+harness = false
+
+[[bench]]
+name = "decode"
+harness = false
