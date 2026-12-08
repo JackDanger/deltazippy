@@ -27,6 +27,14 @@ assert_eq!(decoded.as_slice(), data);
 |----------|-------------|
 | `deltazippy::encode(data, distance)` | Apply delta encoding with given distance (1–256) |
 | `deltazippy::decode(data, distance)` | Apply delta decoding with given distance (1–256) |
+| `deltazippy::decode_in_place(data, distance)` | In-place decode on a buffer the caller already owns |
+
+Distance 1 decodes through a NEON prefix scan on aarch64 (16 bytes per step,
+in place, all-mod-256); distances 2..=16 scan in-register the same way;
+distances >= 17 decode as independent block adds that LLVM vectorises; encode
+is a dependency-free zip. Byte-identity with the v0.0.1 per-byte reference is
+pinned by `tests/fixtures.rs` (digests) and an exhaustive d=0..=258 reference
+test in the crate's unit tests.
 
 ## Build & Test
 
@@ -35,3 +43,17 @@ cargo build
 cargo test
 cargo bench --no-run   # verify bench targets compile
 ```
+
+### Confidence audit (bench-only C oracles)
+
+`external/` vendors the two strongest known delta implementations (7-Zip
+26.06 `C/Delta.c`, liblzma's delta filter) as shallow git submodules:
+
+```sh
+git submodule update --init --depth 1 external/7zip external/xz
+cargo test  --release --features ffi-anchor --test ffi_oracle   # byte identity: ours == 7z == lzma
+cargo bench --features ffi-anchor --bench delta_grid            # the grid (see study/)
+```
+
+The feature only compiles the C oracle for benches/tests; the library's
+production path stays pure Rust.

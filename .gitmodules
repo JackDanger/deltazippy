@@ -1,0 +1,8 @@
+[submodule "external/7zip"]
+	shallow = true
+	path = external/7zip
+	url = https://github.com/ip7z/7zip
+[submodule "external/xz"]
+	shallow = true
+	path = external/xz
+	url = https://github.com/tukaani-project/xz
