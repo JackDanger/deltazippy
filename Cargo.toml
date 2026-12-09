@@ -11,6 +11,15 @@ build = "build.rs"
 [dependencies]
 thiserror = "1"
 
+[features]
+# Bench/test-only: compile the vendored competitor delta filters
+# (external/7zip C/Delta.c, external/xz liblzma delta) as the oracle.
+# Never part of the production path — the library itself stays pure Rust.
+ffi-anchor = ["dep:cc"]
+
+[build-dependencies]
+cc = { version = "1.2", optional = true }
+
 [dev-dependencies]
 criterion = { version = "0.5", features = ["html_reports"] }
 
@@ -20,4 +29,8 @@ harness = false
 
 [[bench]]
 name = "decode"
+harness = false
+
+[[bench]]
+name = "delta_grid"
 harness = false
